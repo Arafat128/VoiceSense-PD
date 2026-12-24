@@ -9,7 +9,13 @@ from typing import Any
 
 import pandas as pd
 
-from .config import DISCLAIMER
+from .config import (
+    DISCLAIMER,
+    MIN_CALL_COMPLETENESS,
+    MIN_CALL_DURATION_SEC,
+    MIN_CALL_SNR_DB,
+    MIN_CALL_VOICED,
+)
 from .explain import explain_prediction
 from .features.audio import add_engineered, extract_features, vectorize
 from .models.registry import load_live_audio_model, load_model
@@ -133,10 +139,6 @@ def _decide_from_proba(proba: float, thresholds: dict[str, float]) -> dict[str, 
 # A firm call needs a steady vowel. Jitter, shimmer, and HNR move with room
 # noise and phone compression, so clips that only barely pass the hard reject
 # gate are not allowed to say "Parkinson's" or "healthy".
-MIN_CALL_DURATION_SEC = 4.0
-MIN_CALL_SNR_DB = 10.0
-MIN_CALL_VOICED = 0.35
-MIN_CALL_COMPLETENESS = 0.90
 _PEER_MODEL = {"random_forest": "svm_rbf", "svm_rbf": "random_forest"}
 
 

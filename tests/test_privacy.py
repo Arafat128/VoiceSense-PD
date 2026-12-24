@@ -1,4 +1,4 @@
-"""Sanity checks for screening receipts (no audio, no identity proofs)."""
+"""Sanity checks for screening receipts (no audio in the exported JSON)."""
 from __future__ import annotations
 
 import json

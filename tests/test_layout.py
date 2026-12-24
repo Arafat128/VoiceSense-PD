@@ -36,7 +36,9 @@ def test_reports_do_not_claim_group_shuffle_split() -> None:
     audio = (ROOT / "training" / "train_audio.py").read_text(encoding="utf-8")
     assert "GroupShuffleSplit" not in tables
     assert "GroupShuffleSplit" not in audio
-    assert "SPLIT_METHOD" in tables
+    assert "repeated_grouped_oof" in tables
+    assert "xgboost" in tables
+    assert "mlp" in tables
     assert "subject-balanced group holdout" in (ROOT / "training" / "common.py").read_text(
         encoding="utf-8"
     )

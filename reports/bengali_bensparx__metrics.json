@@ -252,6 +252,7 @@
             0.9044
           ],
           "clip_n": 900,
+          "clip_brier": 0.0842,
           "person_auc": 1.0,
           "person_auc_ci95": [
             1.0,
@@ -272,7 +273,8 @@
             1.0,
             1.0
           ],
-          "person_n": 120
+          "person_n": 120,
+          "person_brier": 0.0493
         }
       },
       "svm_rbf": {
@@ -396,6 +398,7 @@
             0.7951
           ],
           "clip_n": 900,
+          "clip_brier": 0.164,
           "person_auc": 0.9978,
           "person_auc_ci95": [
             0.9908,
@@ -416,7 +419,8 @@
             1.0,
             1.0
           ],
-          "person_n": 120
+          "person_n": 120,
+          "person_brier": 0.1244
         }
       },
       "logreg": {
@@ -540,6 +544,7 @@
             0.8387
           ],
           "clip_n": 900,
+          "clip_brier": 0.1558,
           "person_auc": 0.9989,
           "person_auc_ci95": [
             0.995,
@@ -560,7 +565,300 @@
             0.9455,
             1.0
           ],
-          "person_n": 120
+          "person_n": 120,
+          "person_brier": 0.1173
+        }
+      },
+      "xgboost": {
+        "cv": {
+          "clip": {
+            "auc": {
+              "value": 0.9556,
+              "ci95": [
+                0.941,
+                0.9683
+              ]
+            },
+            "balanced_accuracy": {
+              "value": 0.89,
+              "ci95": [
+                0.8699,
+                0.9089
+              ]
+            },
+            "sensitivity": {
+              "value": 0.9022,
+              "ci95": [
+                0.8729,
+                0.9294
+              ]
+            },
+            "specificity": {
+              "value": 0.8778,
+              "ci95": [
+                0.85,
+                0.9036
+              ]
+            },
+            "n": 900,
+            "brier": 0.085
+          },
+          "person": {
+            "auc": {
+              "value": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "balanced_accuracy": {
+              "value": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "sensitivity": {
+              "value": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "specificity": {
+              "value": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "n": 120,
+            "brier": 0.0515
+          }
+        },
+        "repeat_person_auc": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "repeat_clip_auc": [
+          0.9532,
+          0.9525,
+          0.9524,
+          0.9522,
+          0.9508
+        ],
+        "thresholds": {
+          "pd_high": 0.5598,
+          "hc_high": 0.5038,
+          "method": "From speaker-grouped out-of-fold calibrated clip probabilities: pd_high is the 90% quantile of healthy clips, hc_high is the 10% quantile of Parkinson's clips; uncertain band between the two cut-offs.",
+          "observed": {
+            "healthy_clips": {
+              "unlikely": 0.8778,
+              "uncertain": 0.0222,
+              "likely": 0.1
+            },
+            "pd_clips": {
+              "unlikely": 0.1,
+              "uncertain": 0.0178,
+              "likely": 0.8822
+            }
+          }
+        },
+        "metrics": {
+          "protocol": "person-grouped stratified 5-fold CV, repeated 5x, persons = bensparx_speaker; 95% CI = 1000x person bootstrap",
+          "clip_auc": 0.9556,
+          "clip_auc_ci95": [
+            0.941,
+            0.9683
+          ],
+          "clip_balanced_accuracy": 0.89,
+          "clip_balanced_accuracy_ci95": [
+            0.8699,
+            0.9089
+          ],
+          "clip_sensitivity": 0.9022,
+          "clip_sensitivity_ci95": [
+            0.8729,
+            0.9294
+          ],
+          "clip_specificity": 0.8778,
+          "clip_specificity_ci95": [
+            0.85,
+            0.9036
+          ],
+          "clip_n": 900,
+          "clip_brier": 0.085,
+          "person_auc": 1.0,
+          "person_auc_ci95": [
+            1.0,
+            1.0
+          ],
+          "person_balanced_accuracy": 1.0,
+          "person_balanced_accuracy_ci95": [
+            1.0,
+            1.0
+          ],
+          "person_sensitivity": 1.0,
+          "person_sensitivity_ci95": [
+            1.0,
+            1.0
+          ],
+          "person_specificity": 1.0,
+          "person_specificity_ci95": [
+            1.0,
+            1.0
+          ],
+          "person_n": 120,
+          "person_brier": 0.0515
+        }
+      },
+      "mlp": {
+        "cv": {
+          "clip": {
+            "auc": {
+              "value": 0.9761,
+              "ci95": [
+                0.9663,
+                0.9849
+              ]
+            },
+            "balanced_accuracy": {
+              "value": 0.9222,
+              "ci95": [
+                0.9036,
+                0.9396
+              ]
+            },
+            "sensitivity": {
+              "value": 0.8867,
+              "ci95": [
+                0.8562,
+                0.9148
+              ]
+            },
+            "specificity": {
+              "value": 0.9578,
+              "ci95": [
+                0.9354,
+                0.9765
+              ]
+            },
+            "n": 900,
+            "brier": 0.0659
+          },
+          "person": {
+            "auc": {
+              "value": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "balanced_accuracy": {
+              "value": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "sensitivity": {
+              "value": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "specificity": {
+              "value": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "n": 120,
+            "brier": 0.0428
+          }
+        },
+        "repeat_person_auc": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "repeat_clip_auc": [
+          0.9619,
+          0.9703,
+          0.973,
+          0.9668,
+          0.9623
+        ],
+        "thresholds": {
+          "pd_high": 0.5,
+          "hc_high": 0.3709,
+          "method": "From speaker-grouped out-of-fold calibrated clip probabilities: pd_high is the 90% quantile of healthy clips, hc_high is the 10% quantile of Parkinson's clips; targets overlap; a narrow band around their midpoint is used.",
+          "observed": {
+            "healthy_clips": {
+              "unlikely": 0.9311,
+              "uncertain": 0.0267,
+              "likely": 0.0422
+            },
+            "pd_clips": {
+              "unlikely": 0.0756,
+              "uncertain": 0.0378,
+              "likely": 0.8867
+            }
+          }
+        },
+        "metrics": {
+          "protocol": "person-grouped stratified 5-fold CV, repeated 5x, persons = bensparx_speaker; 95% CI = 1000x person bootstrap",
+          "clip_auc": 0.9761,
+          "clip_auc_ci95": [
+            0.9663,
+            0.9849
+          ],
+          "clip_balanced_accuracy": 0.9222,
+          "clip_balanced_accuracy_ci95": [
+            0.9036,
+            0.9396
+          ],
+          "clip_sensitivity": 0.8867,
+          "clip_sensitivity_ci95": [
+            0.8562,
+            0.9148
+          ],
+          "clip_specificity": 0.9578,
+          "clip_specificity_ci95": [
+            0.9354,
+            0.9765
+          ],
+          "clip_n": 900,
+          "clip_brier": 0.0659,
+          "person_auc": 1.0,
+          "person_auc_ci95": [
+            1.0,
+            1.0
+          ],
+          "person_balanced_accuracy": 1.0,
+          "person_balanced_accuracy_ci95": [
+            1.0,
+            1.0
+          ],
+          "person_sensitivity": 1.0,
+          "person_sensitivity_ci95": [
+            1.0,
+            1.0
+          ],
+          "person_specificity": 1.0,
+          "person_specificity_ci95": [
+            1.0,
+            1.0
+          ],
+          "person_n": 120,
+          "person_brier": 0.0428
         }
       }
     },
@@ -686,6 +984,7 @@
             0.6132
           ],
           "clip_n": 900,
+          "clip_brier": 0.1867,
           "person_auc": 0.8799,
           "person_auc_ci95": [
             0.8325,
@@ -706,7 +1005,8 @@
             0.3714,
             0.6182
           ],
-          "person_n": 250
+          "person_n": 250,
+          "person_brier": 0.1205
         }
       },
       "svm_rbf": {
@@ -830,6 +1130,7 @@
             0.4043
           ],
           "clip_n": 900,
+          "clip_brier": 0.2343,
           "person_auc": 0.7866,
           "person_auc_ci95": [
             0.7124,
@@ -850,7 +1151,8 @@
             0.1719,
             0.3929
           ],
-          "person_n": 250
+          "person_n": 250,
+          "person_brier": 0.1467
         }
       },
       "logreg": {
@@ -974,6 +1276,7 @@
             0.4529
           ],
           "clip_n": 900,
+          "clip_brier": 0.2211,
           "person_auc": 0.8275,
           "person_auc_ci95": [
             0.7675,
@@ -994,14 +1297,307 @@
             0.2113,
             0.4286
           ],
-          "person_n": 250
+          "person_n": 250,
+          "person_brier": 0.1422
+        }
+      },
+      "xgboost": {
+        "cv": {
+          "clip": {
+            "auc": {
+              "value": 0.8852,
+              "ci95": [
+                0.8388,
+                0.9275
+              ]
+            },
+            "balanced_accuracy": {
+              "value": 0.7544,
+              "ci95": [
+                0.7022,
+                0.8041
+              ]
+            },
+            "sensitivity": {
+              "value": 0.9467,
+              "ci95": [
+                0.9184,
+                0.9717
+              ]
+            },
+            "specificity": {
+              "value": 0.5622,
+              "ci95": [
+                0.4583,
+                0.6596
+              ]
+            },
+            "n": 900,
+            "brier": 0.1704
+          },
+          "person": {
+            "auc": {
+              "value": 0.9192,
+              "ci95": [
+                0.8792,
+                0.9553
+              ]
+            },
+            "balanced_accuracy": {
+              "value": 0.7495,
+              "ci95": [
+                0.6857,
+                0.8093
+              ]
+            },
+            "sensitivity": {
+              "value": 0.9677,
+              "ci95": [
+                0.9399,
+                0.9895
+              ]
+            },
+            "specificity": {
+              "value": 0.5312,
+              "ci95": [
+                0.4,
+                0.65
+              ]
+            },
+            "n": 250,
+            "brier": 0.1059
+          }
+        },
+        "repeat_person_auc": [
+          0.8883,
+          0.9185,
+          0.89,
+          0.9222,
+          0.932
+        ],
+        "repeat_clip_auc": [
+          0.8555,
+          0.8809,
+          0.8519,
+          0.8852,
+          0.8929
+        ],
+        "thresholds": {
+          "pd_high": 0.8614,
+          "hc_high": 0.6978,
+          "method": "From speaker-grouped out-of-fold calibrated clip probabilities: pd_high is the 90% quantile of healthy clips, hc_high is the 10% quantile of Parkinson's clips; uncertain band between the two cut-offs.",
+          "observed": {
+            "healthy_clips": {
+              "unlikely": 0.7578,
+              "uncertain": 0.1422,
+              "likely": 0.1
+            },
+            "pd_clips": {
+              "unlikely": 0.1,
+              "uncertain": 0.2644,
+              "likely": 0.6356
+            }
+          }
+        },
+        "metrics": {
+          "protocol": "person-grouped stratified 5-fold CV, repeated 5x, persons = uci_subject; 95% CI = 1000x person bootstrap",
+          "clip_auc": 0.8852,
+          "clip_auc_ci95": [
+            0.8388,
+            0.9275
+          ],
+          "clip_balanced_accuracy": 0.7544,
+          "clip_balanced_accuracy_ci95": [
+            0.7022,
+            0.8041
+          ],
+          "clip_sensitivity": 0.9467,
+          "clip_sensitivity_ci95": [
+            0.9184,
+            0.9717
+          ],
+          "clip_specificity": 0.5622,
+          "clip_specificity_ci95": [
+            0.4583,
+            0.6596
+          ],
+          "clip_n": 900,
+          "clip_brier": 0.1704,
+          "person_auc": 0.9192,
+          "person_auc_ci95": [
+            0.8792,
+            0.9553
+          ],
+          "person_balanced_accuracy": 0.7495,
+          "person_balanced_accuracy_ci95": [
+            0.6857,
+            0.8093
+          ],
+          "person_sensitivity": 0.9677,
+          "person_sensitivity_ci95": [
+            0.9399,
+            0.9895
+          ],
+          "person_specificity": 0.5312,
+          "person_specificity_ci95": [
+            0.4,
+            0.65
+          ],
+          "person_n": 250,
+          "person_brier": 0.1059
+        }
+      },
+      "mlp": {
+        "cv": {
+          "clip": {
+            "auc": {
+              "value": 0.7981,
+              "ci95": [
+                0.7319,
+                0.8615
+              ]
+            },
+            "balanced_accuracy": {
+              "value": 0.6178,
+              "ci95": [
+                0.5732,
+                0.6687
+              ]
+            },
+            "sensitivity": {
+              "value": 0.9733,
+              "ci95": [
+                0.9549,
+                0.9887
+              ]
+            },
+            "specificity": {
+              "value": 0.2622,
+              "ci95": [
+                0.175,
+                0.3655
+              ]
+            },
+            "n": 900,
+            "brier": 0.2408
+          },
+          "person": {
+            "auc": {
+              "value": 0.8185,
+              "ci95": [
+                0.7575,
+                0.8808
+              ]
+            },
+            "balanced_accuracy": {
+              "value": 0.6064,
+              "ci95": [
+                0.5552,
+                0.6601
+              ]
+            },
+            "sensitivity": {
+              "value": 0.9785,
+              "ci95": [
+                0.9534,
+                0.9948
+              ]
+            },
+            "specificity": {
+              "value": 0.2344,
+              "ci95": [
+                0.1304,
+                0.3472
+              ]
+            },
+            "n": 250,
+            "brier": 0.1493
+          }
+        },
+        "repeat_person_auc": [
+          0.7526,
+          0.8518,
+          0.7523,
+          0.791,
+          0.8118
+        ],
+        "repeat_clip_auc": [
+          0.7434,
+          0.8162,
+          0.7286,
+          0.7763,
+          0.781
+        ],
+        "thresholds": {
+          "pd_high": 0.8275,
+          "hc_high": 0.6362,
+          "method": "From speaker-grouped out-of-fold calibrated clip probabilities: pd_high is the 90% quantile of healthy clips, hc_high is the 10% quantile of Parkinson's clips; uncertain band between the two cut-offs.",
+          "observed": {
+            "healthy_clips": {
+              "unlikely": 0.4689,
+              "uncertain": 0.4311,
+              "likely": 0.1
+            },
+            "pd_clips": {
+              "unlikely": 0.1,
+              "uncertain": 0.4578,
+              "likely": 0.4422
+            }
+          }
+        },
+        "metrics": {
+          "protocol": "person-grouped stratified 5-fold CV, repeated 5x, persons = uci_subject; 95% CI = 1000x person bootstrap",
+          "clip_auc": 0.7981,
+          "clip_auc_ci95": [
+            0.7319,
+            0.8615
+          ],
+          "clip_balanced_accuracy": 0.6178,
+          "clip_balanced_accuracy_ci95": [
+            0.5732,
+            0.6687
+          ],
+          "clip_sensitivity": 0.9733,
+          "clip_sensitivity_ci95": [
+            0.9549,
+            0.9887
+          ],
+          "clip_specificity": 0.2622,
+          "clip_specificity_ci95": [
+            0.175,
+            0.3655
+          ],
+          "clip_n": 900,
+          "clip_brier": 0.2408,
+          "person_auc": 0.8185,
+          "person_auc_ci95": [
+            0.7575,
+            0.8808
+          ],
+          "person_balanced_accuracy": 0.6064,
+          "person_balanced_accuracy_ci95": [
+            0.5552,
+            0.6601
+          ],
+          "person_sensitivity": 0.9785,
+          "person_sensitivity_ci95": [
+            0.9534,
+            0.9948
+          ],
+          "person_specificity": 0.2344,
+          "person_specificity_ci95": [
+            0.1304,
+            0.3472
+          ],
+          "person_n": 250,
+          "person_brier": 0.1493
         }
       }
     }
   },
-  "app_default_model": "random_forest",
-  "best_model": "random_forest",
-  "default_model_rule": "highest person AUC with persons = UCI subject (RF or SVM)",
+  "app_default_model": "xgboost",
+  "best_model": "xgboost",
+  "default_model_rule": "highest person AUC with persons = UCI subject (RF, SVM, XGBoost, or MLP)",
   "split": {
     "method": "80/20 holdout grouped by UCI subject; shipped models train on the 80%",
     "train_samples": 725,
@@ -1108,6 +1704,7 @@
           0.6132
         ],
         "clip_n": 900,
+        "clip_brier": 0.1867,
         "person_auc": 0.8799,
         "person_auc_ci95": [
           0.8325,
@@ -1129,8 +1726,10 @@
           0.6182
         ],
         "person_n": 250,
+        "person_brier": 0.1205,
         "holdout_auc": 0.8222,
         "holdout_balanced_accuracy": 0.7105,
+        "holdout_brier": 0.1962,
         "speaker_id_grouping_person_auc": 1.0,
         "speaker_id_grouping_person_auc_ci95": [
           1.0,
@@ -1242,6 +1841,7 @@
           0.4043
         ],
         "clip_n": 900,
+        "clip_brier": 0.2343,
         "person_auc": 0.7866,
         "person_auc_ci95": [
           0.7124,
@@ -1263,8 +1863,10 @@
           0.3929
         ],
         "person_n": 250,
+        "person_brier": 0.1467,
         "holdout_auc": 0.815,
         "holdout_balanced_accuracy": 0.6866,
+        "holdout_brier": 0.2191,
         "speaker_id_grouping_person_auc": 0.9978,
         "speaker_id_grouping_person_auc_ci95": [
           0.9908,
@@ -1290,6 +1892,219 @@
       },
       "top_features": [],
       "artifact": "models/bengali_bensparx__svm_rbf.joblib"
+    },
+    "xgboost": {
+      "metrics": {
+        "protocol": "person-grouped stratified 5-fold CV, repeated 5x, persons = uci_subject; 95% CI = 1000x person bootstrap",
+        "clip_auc": 0.8852,
+        "clip_auc_ci95": [
+          0.8388,
+          0.9275
+        ],
+        "clip_balanced_accuracy": 0.7544,
+        "clip_balanced_accuracy_ci95": [
+          0.7022,
+          0.8041
+        ],
+        "clip_sensitivity": 0.9467,
+        "clip_sensitivity_ci95": [
+          0.9184,
+          0.9717
+        ],
+        "clip_specificity": 0.5622,
+        "clip_specificity_ci95": [
+          0.4583,
+          0.6596
+        ],
+        "clip_n": 900,
+        "clip_brier": 0.1704,
+        "person_auc": 0.9192,
+        "person_auc_ci95": [
+          0.8792,
+          0.9553
+        ],
+        "person_balanced_accuracy": 0.7495,
+        "person_balanced_accuracy_ci95": [
+          0.6857,
+          0.8093
+        ],
+        "person_sensitivity": 0.9677,
+        "person_sensitivity_ci95": [
+          0.9399,
+          0.9895
+        ],
+        "person_specificity": 0.5312,
+        "person_specificity_ci95": [
+          0.4,
+          0.65
+        ],
+        "person_n": 250,
+        "person_brier": 0.1059,
+        "holdout_auc": 0.8648,
+        "holdout_balanced_accuracy": 0.7221,
+        "holdout_brier": 0.1821,
+        "speaker_id_grouping_person_auc": 1.0,
+        "speaker_id_grouping_person_auc_ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "thresholds": {
+        "pd_high": 0.8614,
+        "hc_high": 0.6978,
+        "method": "From speaker-grouped out-of-fold calibrated clip probabilities: pd_high is the 90% quantile of healthy clips, hc_high is the 10% quantile of Parkinson's clips; uncertain band between the two cut-offs.",
+        "observed": {
+          "healthy_clips": {
+            "unlikely": 0.7578,
+            "uncertain": 0.1422,
+            "likely": 0.1
+          },
+          "pd_clips": {
+            "unlikely": 0.1,
+            "uncertain": 0.2644,
+            "likely": 0.6356
+          }
+        }
+      },
+      "top_features": [
+        {
+          "feature": "MFCC_2",
+          "importance": 0.05538414046168327
+        },
+        {
+          "feature": "std_delta_log_energy",
+          "importance": 0.048240676522254944
+        },
+        {
+          "feature": "Delta_MFCC_2",
+          "importance": 0.03930346295237541
+        },
+        {
+          "feature": "ddpJitter",
+          "importance": 0.035398487001657486
+        },
+        {
+          "feature": "rapJitter",
+          "importance": 0.0321715883910656
+        },
+        {
+          "feature": "AutoCorrHarmonicity",
+          "importance": 0.03181283921003342
+        },
+        {
+          "feature": "std_delta_delta_log_energy",
+          "importance": 0.03166091814637184
+        },
+        {
+          "feature": "HNR",
+          "importance": 0.02900685928761959
+        },
+        {
+          "feature": "std_Log_energy",
+          "importance": 0.023489171639084816
+        },
+        {
+          "feature": "meanAutoCorrHarmonicity",
+          "importance": 0.019265225157141685
+        },
+        {
+          "feature": "Delta_MFCC_3",
+          "importance": 0.019220473244786263
+        },
+        {
+          "feature": "minIntensity",
+          "importance": 0.017707301303744316
+        },
+        {
+          "feature": "Delta_MFCC_6",
+          "importance": 0.017283745110034943
+        },
+        {
+          "feature": "Delta_MFCC_7",
+          "importance": 0.016535993665456772
+        },
+        {
+          "feature": "locAbsJitter",
+          "importance": 0.0161319337785244
+        }
+      ],
+      "artifact": "models/bengali_bensparx__xgboost.joblib"
+    },
+    "mlp": {
+      "metrics": {
+        "protocol": "person-grouped stratified 5-fold CV, repeated 5x, persons = uci_subject; 95% CI = 1000x person bootstrap",
+        "clip_auc": 0.7981,
+        "clip_auc_ci95": [
+          0.7319,
+          0.8615
+        ],
+        "clip_balanced_accuracy": 0.6178,
+        "clip_balanced_accuracy_ci95": [
+          0.5732,
+          0.6687
+        ],
+        "clip_sensitivity": 0.9733,
+        "clip_sensitivity_ci95": [
+          0.9549,
+          0.9887
+        ],
+        "clip_specificity": 0.2622,
+        "clip_specificity_ci95": [
+          0.175,
+          0.3655
+        ],
+        "clip_n": 900,
+        "clip_brier": 0.2408,
+        "person_auc": 0.8185,
+        "person_auc_ci95": [
+          0.7575,
+          0.8808
+        ],
+        "person_balanced_accuracy": 0.6064,
+        "person_balanced_accuracy_ci95": [
+          0.5552,
+          0.6601
+        ],
+        "person_sensitivity": 0.9785,
+        "person_sensitivity_ci95": [
+          0.9534,
+          0.9948
+        ],
+        "person_specificity": 0.2344,
+        "person_specificity_ci95": [
+          0.1304,
+          0.3472
+        ],
+        "person_n": 250,
+        "person_brier": 0.1493,
+        "holdout_auc": 0.7827,
+        "holdout_balanced_accuracy": 0.5525,
+        "holdout_brier": 0.2666,
+        "speaker_id_grouping_person_auc": 1.0,
+        "speaker_id_grouping_person_auc_ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "thresholds": {
+        "pd_high": 0.8275,
+        "hc_high": 0.6362,
+        "method": "From speaker-grouped out-of-fold calibrated clip probabilities: pd_high is the 90% quantile of healthy clips, hc_high is the 10% quantile of Parkinson's clips; uncertain band between the two cut-offs.",
+        "observed": {
+          "healthy_clips": {
+            "unlikely": 0.4689,
+            "uncertain": 0.4311,
+            "likely": 0.1
+          },
+          "pd_clips": {
+            "unlikely": 0.1,
+            "uncertain": 0.4578,
+            "likely": 0.4422
+          }
+        }
+      },
+      "top_features": [],
+      "artifact": "models/bengali_bensparx__mlp.joblib"
     }
   }
 }

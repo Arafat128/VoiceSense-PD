@@ -158,6 +158,22 @@ def render_explanation(exp: dict, title: str = "Clinical-style explanation") -> 
                     st.write(item.get("comparison", ""))
                     st.caption(item.get("meaning", ""))
 
+        shap_block = exp.get("shap") or {}
+        if shap_block.get("ok"):
+            st.markdown("#### SHAP feature contributions")
+            st.caption(
+                f"Per-sample attributions from {shap_block.get('explainer')}. "
+                "Positive values push the score toward PD; negative values push toward healthy / non-PD."
+            )
+            contrib = shap_block.get("top_contributions") or []
+            if contrib:
+                st.dataframe(pd.DataFrame(contrib), width="stretch", hide_index=True)
+        elif shap_block.get("fallback_reason"):
+            st.caption(
+                "SHAP attributions were unavailable for this sample, so the ranking uses "
+                "training-profile distance and global feature importance."
+            )
+
         top = exp.get("top_influential_features") or []
         if top:
             st.markdown("#### Top influential features")

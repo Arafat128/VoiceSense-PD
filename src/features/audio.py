@@ -20,12 +20,11 @@ from typing import Any
 
 import numpy as np
 
+from ..config import MIN_DURATION_SEC, MIN_SNR_DB, MIN_VOICED_FRACTION
+
 warnings.filterwarnings("ignore", category=UserWarning)
 
 TARGET_SR = 22050
-MIN_DURATION_SEC = 1.0
-MIN_VOICED_FRACTION = 0.15
-MIN_SNR_DB = 5.0
 
 
 @dataclass

@@ -25,3 +25,5 @@ def test_about_page_reports_held_out_corpora() -> None:
     text = " ".join(m.value for m in at.markdown)
     assert "A corpus the model never saw" in text
     assert "not** used in live analysis" in text
+    assert "English model (UCI Parkinsons)" in text
+    assert "Bangla model (BenSParX)" in text

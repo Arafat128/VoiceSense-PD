@@ -12,14 +12,18 @@ from src.models.registry import (
 )
 
 
-def test_seven_joblib_artifacts_load() -> None:
+def test_eleven_joblib_artifacts_load() -> None:
     paths = list_joblib_paths()
-    assert len(paths) == 7
+    assert len(paths) == 11
     assert {path.name for path in paths} == {
         "english_uci__random_forest.joblib",
         "english_uci__svm_rbf.joblib",
+        "english_uci__xgboost.joblib",
+        "english_uci__mlp.joblib",
         "bengali_bensparx__random_forest.joblib",
         "bengali_bensparx__svm_rbf.joblib",
+        "bengali_bensparx__xgboost.joblib",
+        "bengali_bensparx__mlp.joblib",
         "live_audio_vowel__random_forest.joblib",
         "live_audio_vowel__svm_rbf.joblib",
         "live_audio_default.joblib",
@@ -33,12 +37,16 @@ def test_seven_joblib_artifacts_load() -> None:
 
 def test_named_models_and_holdouts() -> None:
     listed = list_available_models()
-    assert len(listed) == 6
+    assert len(listed) == 10
     for dataset_key, model_name in (
         ("english_uci", "random_forest"),
         ("english_uci", "svm_rbf"),
+        ("english_uci", "xgboost"),
+        ("english_uci", "mlp"),
         ("bengali_bensparx", "random_forest"),
         ("bengali_bensparx", "svm_rbf"),
+        ("bengali_bensparx", "xgboost"),
+        ("bengali_bensparx", "mlp"),
         ("live_audio_vowel", "random_forest"),
         ("live_audio_vowel", "svm_rbf"),
     ):

@@ -32,7 +32,7 @@ def test_old_split_leaked_people_and_is_reported() -> None:
 def test_shipped_models_use_person_grouped_metrics_and_cutoffs() -> None:
     rep = _report()
     assert rep["headline_grouping"] == "uci_subject"
-    for name in ("random_forest", "svm_rbf"):
+    for name in ("random_forest", "svm_rbf", "xgboost", "mlp"):
         pack = load_model("bengali_bensparx", name)
         m = pack["metrics"]
         assert "uci_subject" in m["protocol"]
@@ -74,6 +74,7 @@ def test_docs_state_the_retrained_numbers_and_provenance() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for doc in (text, readme):
         assert "0.88 (0.83" in doc
+        assert "0.919" in doc
         assert "Sakar et al. 2019" in doc
         assert "0.938" in doc  # named only as the retired figure
     assert "Is the Bangla model trained on BenSParX?" in text

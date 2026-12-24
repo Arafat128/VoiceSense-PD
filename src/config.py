@@ -66,6 +66,18 @@ VOWEL_DATASETS = {
 # Feature cache for offline training. Derived from dataset audio, never committed.
 CACHE_DIR = ROOT / ".cache"
 
+# Hard reject gates: a clip below any of these is not scored.
+MIN_DURATION_SEC = 1.0
+MIN_VOICED_FRACTION = 0.15
+MIN_SNR_DB = 5.0
+
+# Soft downgrade: a clip that passed the hard gates but is still weak
+# cannot receive a firm PD or healthy call.
+MIN_CALL_DURATION_SEC = 4.0
+MIN_CALL_SNR_DB = 10.0
+MIN_CALL_VOICED = 0.35
+MIN_CALL_COMPLETENESS = 0.90
+
 # Clinical disclaimer shown in app and reports
 DISCLAIMER = (
     "This tool is a research screening support system only. "
