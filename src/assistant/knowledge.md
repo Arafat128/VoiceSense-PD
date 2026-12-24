@@ -15,8 +15,9 @@ The site has four screens:
 
 A firm live call needs all of the following:
 
-- A calibrated probability of a Parkinson's-like pattern of at least 69% for a "possible PD" flag, or at most 43% for "no clear pattern". These cut-offs are not hand-picked. They were chosen from validation data so that about 10% of healthy clips land above the upper cut-off and about 10% of Parkinson's clips land below the lower one.
-- A clip of at least 4 seconds, low noise, and mostly voiced audio.
+- A calibrated probability of a Parkinson's-like pattern of at least 69.12% (`pd_high = 0.6912`) for a "possible PD" flag, or at most 43.35% (`hc_high = 0.4335`) for "no clear pattern". These cut-offs are not hand-picked. They were chosen from validation data so that about 10% of healthy clips land above the upper cut-off and about 10% of Parkinson's clips land below the lower one.
+- Hard reject before scoring: duration at least 1.0 s, voiced fraction at least 0.15, SNR at least 5.0 dB.
+- Soft downgrade to Uncertain: duration under 4.0 s, SNR under 10.0 dB, voiced fraction under 0.35, or feature completeness under 0.90.
 - Agreement between the live SVM (primary) and the live random forest (second check).
 
 Otherwise the result stays Uncertain. In validation about 57% of healthy clips and 64% of Parkinson's clips fell in the Uncertain band, so Uncertain is the most common answer. Up to three vowels can be kept for the visit. One home-microphone clip is not a final answer.
@@ -41,7 +42,7 @@ Input: 34 Praat voice measures from the same extractor used at training time: pi
 
 How it was checked:
 
-- Same corpora, new speakers (speaker-grouped 5-fold cross-validation repeated 5 times, 95% confidence intervals from a speaker bootstrap). SVM: per-person AUC 0.72 (0.66–0.79), per-person balanced accuracy 0.66 (0.60–0.72), sensitivity 0.70, specificity 0.62. Per clip: AUC 0.69 (0.62–0.76). Random forest: per-person AUC 0.70 (0.63–0.77), per clip 0.75 (0.69–0.81).
+- Same corpora, new speakers (speaker-grouped 5-fold cross-validation repeated 5 times, 95% confidence intervals from a speaker bootstrap). SVM: per-person AUC 0.7236 (0.66–0.79), per-person balanced accuracy 0.661 (0.60–0.72), person Brier 0.214, sensitivity 0.70, specificity 0.62. Per clip: AUC 0.692 (0.62–0.76). Random forest: per-person AUC 0.703 (0.63–0.77), per clip 0.752 (0.69–0.81). Leave-one-corpus-out mean person AUC for the SVM is 0.514.
 - A corpus the model never saw (train on two corpora, test on the third). SVM per-person AUC: Italian 0.56 (0.38–0.73), UAMS 0.46 (0.29–0.64), Argentina 0.53 (0.43–0.62). Random forest: 0.36, 0.48, 0.51. An AUC of 0.5 is chance. This is the honest estimate for a new microphone, and it is close to chance.
 
 Earlier numbers, and why they were wrong to quote:
@@ -58,12 +59,14 @@ Robustness: on held-out speakers, adding noise, cutting volume, low-pass filteri
 
 Dataset: UCI Parkinson's (English). The report counts 195 recordings from 32 subjects: 147 Parkinson's and 48 healthy controls. Each row has 22 published dysphonia features (jitter, shimmer, HNR, PPE, RPDE, DFA, and related measures). The input in Feature lab is that feature table, not a live waveform.
 
-Hold-out: 43 recordings from 7 subjects (12 healthy and 31 Parkinson's rows). Subject-balanced 80/20 split.
+Headline validation: subject-grouped stratified 5-fold CV repeated 5 times, sigmoid calibration, 95% CIs from a subject bootstrap, and hc_high / pd_high from out-of-fold 10th/90th quantiles. A 80/20 subject hold-out is kept only as Feature lab demo rows.
 
-- Random forest: hold-out accuracy 0.721, F1 0.806, ROC-AUC 0.754. 5-fold CV F1 0.839 ± 0.067.
-- RBF SVM: hold-out accuracy 0.837, F1 0.896, ROC-AUC 0.739. 5-fold CV F1 0.862 ± 0.047.
+- RBF SVM (Feature lab default): per-row AUC 0.787 (0.63-0.92), per-person AUC 0.797 (0.62-0.95), person balanced accuracy 0.500, person Brier 0.158, cut-offs hc_high 0.598 / pd_high 0.758.
+- Random forest: per-row AUC 0.769 (0.61-0.91), per-person AUC 0.786 (0.59-0.94), person balanced accuracy 0.563, person Brier 0.159, cut-offs 0.583 / 0.778.
+- XGBoost: per-row AUC 0.749 (0.57-0.91), per-person AUC 0.781 (0.58-0.97), person balanced accuracy 0.563, person Brier 0.156, cut-offs 0.606 / 0.797.
+- MLP: per-row AUC 0.685 (0.41-0.92), per-person AUC 0.714 (0.42-0.97), person balanced accuracy 0.500, person Brier 0.163, cut-offs 0.672 / 0.808.
 
-Feature lab can run either classifier; its default is the random forest. These numbers describe that feature table only. They are not valid for a microphone clip, and the model is not used in live analysis.
+Feature lab can run any of the four classifiers. These numbers describe that feature table only. They are not valid for a microphone clip, and the model is not used in live analysis. Explanations use SHAP: TreeExplainer for random forest and XGBoost, KernelExplainer for SVM and MLP.
 
 ## Bangla / Bengali model (BenSParX)
 
@@ -75,10 +78,12 @@ Why the old 0.938 accuracy is not valid: the old 80/20 split kept BenSParX speak
 
 Retrained model (person-grouped 5-fold CV repeated 5 times, persons = the UCI subject a row came from, 95% CIs from a person bootstrap, grouped sigmoid calibration):
 
-- Random forest (Feature lab default): per-row AUC 0.86 (0.81-0.91), per-person AUC 0.88 (0.83-0.92), per-person balanced accuracy 0.73 (0.67-0.79).
-- RBF SVM: per-row AUC 0.78 (0.70-0.85), per-person AUC 0.79 (0.71-0.85).
+- XGBoost (Feature lab default): per-row AUC 0.885 (0.84-0.93), per-person AUC 0.919 (0.88-0.96), per-person balanced accuracy 0.750, person Brier 0.106, cut-offs hc_high 0.698 / pd_high 0.861.
+- Random forest: per-row AUC 0.86 (0.81-0.91), per-person AUC 0.88 (0.83-0.92), per-person balanced accuracy 0.73 (0.67-0.79), person Brier 0.121, cut-offs 0.612 / 0.848.
+- MLP: per-row AUC 0.798 (0.73-0.86), per-person AUC 0.819 (0.76-0.88), person Brier 0.149, cut-offs 0.636 / 0.828.
+- RBF SVM: per-row AUC 0.78 (0.70-0.85), per-person AUC 0.79 (0.71-0.85), person Brier 0.147, cut-offs 0.646 / 0.854.
 - If persons are the published speaker ids instead, per-person AUC is 1.00, which only shows that the ids group rows of one class.
-- Cut-offs from validation data (random forest): Parkinson's side at 85% or more, healthy side at 61% or less, Uncertain in between.
+- Cut-offs from validation data (XGBoost): Parkinson's side at 86% or more, healthy side at 70% or less, Uncertain in between.
 
 Cross-dataset test on the 9 to 11 jitter, shimmer and noise measures the tables share, standardized within each table, per-person AUC: BenSParX to the Spanish UCI Replicated table 0.56-0.60, to the English UCI Parkinsons table 0.86; models trained on those tables score 0.56-0.73 on BenSParX. BenSParX against the Turkish UCI table scores 0.78-0.88, but those are the same people, so it shows the copy, not transfer. What transfers is the Turkish sustained-vowel pattern, not Bengali speech.
 
@@ -106,11 +111,11 @@ They score a table of acoustic numbers in Feature lab, one row at a time or a wh
 
 ### Is the Bangla model trained on BenSParX?
 
-Yes. It is trained on all 900 BenSParX rows with person-grouped validation: per-person AUC 0.88 (0.83-0.92) for the random forest. But the public BenSParX rows match rescaled rows of the Turkish UCI Parkinson's table, so the model has not learned anything specific to Bangla speech, and it cannot score a recording (AUC 0.50 when tried).
+Yes. It is trained on all 900 BenSParX rows with person-grouped validation: per-person AUC 0.919 (0.88-0.96) for XGBoost and 0.88 (0.83-0.92) for the random forest. But the public BenSParX rows match rescaled rows of the Turkish UCI Parkinson's table, so the model has not learned anything specific to Bangla speech, and it cannot score a recording (AUC 0.50 when tried).
 
 ### How accurate is it?
 
-Within the three training corpora, on speakers it had not seen, the per-person AUC is about 0.72. On a whole corpus it had not seen, it is about 0.46 to 0.56, close to chance. Treat a result as a research demonstration, not a screening result.
+Within the three training corpora, on speakers it had not seen, the per-person AUC is 0.7236 (about 0.72). On a whole corpus it had not seen, it is about 0.46 to 0.56, close to chance. Treat a result as a research demonstration, not a screening result.
 
 ## Privacy
 

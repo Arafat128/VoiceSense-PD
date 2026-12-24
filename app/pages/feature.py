@@ -48,7 +48,19 @@ def feature_page() -> None:
         model_options = sorted(
             {m["model_name"] for m in models if m["dataset_key"] == dataset_key}
         )
-        default_ix = model_options.index("random_forest") if "random_forest" in model_options else 0
+        report_name = f"{dataset_key}__metrics.json"
+        default_name = "random_forest"
+        try:
+            import json
+            from pathlib import Path
+
+            from src.config import REPORTS_DIR
+
+            report = json.loads((Path(REPORTS_DIR) / report_name).read_text(encoding="utf-8"))
+            default_name = str(report.get("app_default_model") or default_name)
+        except (OSError, ValueError, TypeError):
+            default_name = "random_forest"
+        default_ix = model_options.index(default_name) if default_name in model_options else 0
         model_name = st.selectbox("Classifier", model_options, index=default_ix, key="feat_model")
         pack = load_model(dataset_key, model_name)
         feature_names = pack["feature_names"]

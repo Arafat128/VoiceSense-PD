@@ -60,18 +60,33 @@ _FAMILY_HC = {
 }
 
 
-def _chance_sentence(probability: float) -> str:
+def _live_cutoffs(thresholds: dict[str, Any] | None = None) -> tuple[float, float]:
+    saved = thresholds or {}
+    if "pd_high" in saved and "hc_high" in saved:
+        return float(saved["pd_high"]), float(saved["hc_high"])
+    try:
+        from src.models.registry import load_live_audio_model
+        from src.predict import thresholds_for
+
+        live = thresholds_for(load_live_audio_model())
+        return float(live["pd_high"]), float(live["hc_high"])
+    except Exception:  # noqa: BLE001 - plain language must still render
+        return 0.6912, 0.4335
+
+
+def _chance_sentence(probability: float, thresholds: dict[str, Any] | None = None) -> str:
+    pd_high, hc_high = _live_cutoffs(thresholds)
     pct = f"{probability:.0%}"
-    if probability >= 0.72:
+    if probability >= pd_high:
         where = "on the Parkinson's side of this app's scale"
-    elif probability <= 0.42:
+    elif probability <= hc_high:
         where = "on the 'no clear pattern' side of this app's scale"
     else:
         where = "in the middle of this app's scale"
     return (
         f"The main check places this recording at about {pct}, {where}. "
-        "A Parkinson's-like flag is only shown at 72% or higher, and a 'no clear pattern' "
-        "reading only at 42% or lower, and only when the recording is clean and the second check agrees."
+        f"A Parkinson's-like flag is only shown at {pd_high:.0%} or higher, and a 'no clear pattern' "
+        f"reading only at {hc_high:.0%} or lower, and only when the recording is clean and the second check agrees."
     )
 
 
@@ -107,7 +122,10 @@ def _heard_lines(explanation: dict[str, Any]) -> list[str]:
     return lines
 
 
-def combine_takes(takes: list[dict[str, Any]]) -> dict[str, Any] | None:
+def combine_takes(
+    takes: list[dict[str, Any]],
+    thresholds: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
     """Summarize up to three separate vowels.
 
     Clinics and the public PD corpora typically keep three sustained /a/ vowels.
@@ -125,6 +143,7 @@ def combine_takes(takes: list[dict[str, Any]]) -> dict[str, Any] | None:
     pd_votes = ready_codes.count("PD")
     hc_votes = ready_codes.count("HC")
     n = len(takes)
+    pd_high, hc_high = _live_cutoffs(thresholds)
 
     if n < 2:
         return {
@@ -140,11 +159,11 @@ def combine_takes(takes: list[dict[str, Any]]) -> dict[str, Any] | None:
             ),
         }
 
-    if len(ready) >= 2 and pd_votes >= 2 and hc_votes == 0 and median >= 0.72:
+    if len(ready) >= 2 and pd_votes >= 2 and hc_votes == 0 and median >= pd_high:
         code = "PD"
         headline = "Across these recordings, a Parkinson's-like pattern showed up more than once."
         conclusive = True
-    elif len(ready) >= 2 and hc_votes == len(ready) and median <= 0.42:
+    elif len(ready) >= 2 and hc_votes == len(ready) and median <= hc_high:
         code = "HC"
         headline = "Across these recordings, no clear Parkinson's-like pattern showed up."
         conclusive = True
@@ -161,7 +180,7 @@ def combine_takes(takes: list[dict[str, Any]]) -> dict[str, Any] | None:
         "headline": headline,
         "detail": (
             f"The middle score across {n} recordings is about {median:.0%}. "
-            "72% is the line for a Parkinson's-like flag and 42% is the line for no clear pattern. "
+            f"{pd_high:.0%} is the line for a Parkinson's-like flag and {hc_high:.0%} is the line for no clear pattern. "
             "Only clean recordings cast a vote."
         ),
     }
@@ -172,7 +191,7 @@ def _trust(primary: dict[str, Any], takes: list[dict[str, Any]]) -> dict[str, st
     agreement = primary.get("agreement") or {}
     agree = bool(agreement.get("agree"))
     single = bool(agreement.get("single_model"))
-    series = combine_takes(takes)
+    series = combine_takes(takes, primary.get("thresholds"))
 
     if limits:
         return {
@@ -259,7 +278,7 @@ def build_plain_reading(
         heard = ["No single voice clue stood out strongly enough to describe in plain words."]
 
     trust = _trust(primary, take_list)
-    series = combine_takes(take_list)
+    series = combine_takes(take_list, primary.get("thresholds"))
     next_steps = [
         "Sit in a quiet room, about a hand's length from the microphone.",
         "Hold a steady “aaa” (or “আ—”) for 5 to 8 seconds. Do that three times, with a pause between them.",
@@ -268,7 +287,7 @@ def build_plain_reading(
     return {
         "headline": headline,
         "meaning": meaning,
-        "chance": _chance_sentence(probability),
+        "chance": _chance_sentence(probability, primary.get("thresholds")),
         "heard": heard,
         "trust_label": trust["label"],
         "trust_detail": trust["detail"],

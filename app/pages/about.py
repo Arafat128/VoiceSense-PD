@@ -75,6 +75,7 @@ def render_about() -> None:
             "Treat results as a research demonstration."
         )
 
+    render_english()
     render_bangla()
 
     st.markdown("### English and Bangla")
@@ -100,6 +101,42 @@ def render_about() -> None:
     st.markdown("Research screening support only. Not a clinical diagnostic device.")
 
 
+def render_english() -> None:
+    """UCI English numbers, read from the report written by training/train_tables.py."""
+    rep = _load("english_uci__metrics.json")
+    models = rep.get("models") or {}
+    if not models:
+        return
+    st.markdown("### English model (UCI Parkinsons)")
+    st.markdown(
+        f"The UCI English table has {rep.get('n_samples', '?')} recordings from "
+        f"{rep.get('n_subjects', '?')} subjects and {rep.get('n_features', '?')} published dysphonia features. "
+        "Feature lab scores that table only. Mapping a microphone clip onto these columns is not valid."
+    )
+    rows = []
+    for name, block in models.items():
+        m = block.get("metrics") or {}
+        if "person_auc" not in m:
+            continue
+        p_lo, p_hi = m.get("person_auc_ci95") or (float("nan"), float("nan"))
+        c_lo, c_hi = m.get("clip_auc_ci95") or (float("nan"), float("nan"))
+        thr = block.get("thresholds") or {}
+        rows.append(
+            f"| {name} | {m['clip_auc']:.2f} ({c_lo:.2f}–{c_hi:.2f}) | "
+            f"{m['person_auc']:.2f} ({p_lo:.2f}–{p_hi:.2f}) | "
+            f"{m.get('person_balanced_accuracy', float('nan')):.2f} | "
+            f"{m.get('person_brier', float('nan')):.3f} | "
+            f"{thr.get('hc_high', float('nan')):.3f} / {thr.get('pd_high', float('nan')):.3f} |"
+        )
+    if rows:
+        st.markdown(
+            "Subject-grouped 5-fold CV repeated 5 times, sigmoid calibration, "
+            "cut-offs from out-of-fold 10th/90th quantiles:\n\n"
+            "| model | per-row AUC | per-person AUC | person balanced accuracy | person Brier | hc_high / pd_high |\n"
+            "|---|---|---|---|---|---|\n" + "\n".join(rows)
+        )
+
+
 def render_bangla() -> None:
     """BenSParX numbers, read from the reports written by training/train_bangla.py."""
     rep = _load("bengali_bensparx__metrics.json")
@@ -121,14 +158,17 @@ def render_bangla() -> None:
     for grouping, models in rep["validation"].items():
         for name, block in models.items():
             m = block["metrics"]
+            brier = m.get("person_brier")
+            brier_txt = f"{brier:.3f}" if isinstance(brier, (int, float)) else "—"
             rows.append(
                 f"| {labels.get(grouping, grouping)} | {name} | {m['clip_auc']:.2f} "
                 f"({m['clip_auc_ci95'][0]:.2f}–{m['clip_auc_ci95'][1]:.2f}) | {m['person_auc']:.2f} "
-                f"({m['person_auc_ci95'][0]:.2f}–{m['person_auc_ci95'][1]:.2f}) |"
+                f"({m['person_auc_ci95'][0]:.2f}–{m['person_auc_ci95'][1]:.2f}) | {brier_txt} |"
             )
     st.markdown(
         "Person-grouped 5-fold CV repeated 5 times, 95% CI from a person bootstrap:\n\n"
-        "| persons grouped by | model | per-row AUC | per-person AUC |\n|---|---|---|---|\n" + "\n".join(rows)
+        "| persons grouped by | model | per-row AUC | per-person AUC | person Brier |\n|---|---|---|---|---|\n"
+        + "\n".join(rows)
     )
     st.warning(
         f"The earlier 0.938 accuracy came from a split where {leak.get('test_rows_with_same_uci_person_in_train', 0):.0%} "

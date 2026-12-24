@@ -264,9 +264,10 @@ def live_page() -> None:
                 if thr:
                     st.caption(
                         f"Policy · a firm PD call needs P≥{thr['pd_high']:.0%}, "
-                        f"a firm healthy call needs P≤{thr['hc_high']:.0%} (cut-offs from validation data), "
-                        "and both also need a clean clip (at least 4s, low noise, mostly voiced) "
-                        "plus agreement from the second model. Otherwise the result stays Uncertain."
+                        f"a firm healthy call needs P≤{thr['hc_high']:.0%} (cut-offs from validation data). "
+                        "Hard reject: duration ≥ 1.0 s, voiced fraction ≥ 0.15, SNR ≥ 5.0 dB. "
+                        "Soft downgrade to Uncertain: duration < 4.0 s, SNR < 10.0 dB, or voiced fraction < 0.35. "
+                        "A firm call also needs agreement from the second model."
                     )
 
                 m1, m2, m3, m4 = st.columns(4)

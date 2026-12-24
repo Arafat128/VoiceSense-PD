@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 
+from src.explain import shap_background_from_frame
 from training.bensparx_provenance import build as build_provenance
 from training.bensparx_provenance import load_mapping
 from training.common import (
@@ -45,8 +46,8 @@ from training.evaluate import (
 )
 
 DATASET_KEY = "bengali_bensparx"
-MODEL_NAMES = ("random_forest", "svm_rbf", "logreg")
-SHIPPED = ("random_forest", "svm_rbf")
+MODEL_NAMES = ("random_forest", "svm_rbf", "logreg", "xgboost", "mlp")
+SHIPPED = ("random_forest", "svm_rbf", "xgboost", "mlp")
 GROUPINGS = ("bensparx_speaker", "uci_subject")
 HEADLINE_GROUPING = "uci_subject"
 PROTOCOL = ("person-grouped stratified 5-fold CV, repeated {repeats}x, persons = {grouping}; "
@@ -65,6 +66,7 @@ def flat_metrics(ci: dict, protocol: str) -> dict:
             out[f"{level}_{key}"] = ci[level][key]["value"]
             out[f"{level}_{key}_ci95"] = ci[level][key]["ci95"]
         out[f"{level}_n"] = ci[level]["n"]
+        out[f"{level}_brier"] = ci[level]["brier"]
     return out
 
 
@@ -157,7 +159,7 @@ def train_bangla(data_dir, *, repeats: int = 5, save: bool = True, n_jobs: int =
         "validation": {g: {n: {k: v for k, v in b.items()} for n, b in bl.items()} for g, bl in blocks.items()},
         "app_default_model": default,
         "best_model": default,
-        "default_model_rule": "highest person AUC with persons = UCI subject (RF or SVM)",
+        "default_model_rule": "highest person AUC with persons = UCI subject (RF, SVM, XGBoost, or MLP)",
         "split": {
             "method": "80/20 holdout grouped by UCI subject; shipped models train on the 80%",
             "train_samples": len(tr), "test_samples": len(te),
@@ -177,6 +179,7 @@ def train_bangla(data_dir, *, repeats: int = 5, save: bool = True, n_jobs: int =
         metrics = {**block["metrics"],
                    "holdout_auc": round(hold["auc"], 4),
                    "holdout_balanced_accuracy": round(hold["balanced_accuracy"], 4),
+                   "holdout_brier": round(hold["brier"], 4),
                    "speaker_id_grouping_person_auc": blocks["bensparx_speaker"][name]["metrics"]["person_auc"],
                    "speaker_id_grouping_person_auc_ci95": blocks["bensparx_speaker"][name]["metrics"]["person_auc_ci95"]}
         results["models"][name] = {"metrics": metrics, "thresholds": block["thresholds"],
@@ -186,8 +189,12 @@ def train_bangla(data_dir, *, repeats: int = 5, save: bool = True, n_jobs: int =
             X = train[features]
             yt = train["label"].to_numpy(int)
             imps = importances_of(pipe, features)
-            if not imps and "random_forest" in results["models"]:
-                imps = joblib.load(MODELS_DIR / f"{DATASET_KEY}__random_forest.joblib")["feature_importances"]
+            if not imps:
+                rf_imps = (results["models"].get("random_forest") or {}).get("top_features") or []
+                if rf_imps:
+                    imps = rf_imps
+                elif (MODELS_DIR / f"{DATASET_KEY}__random_forest.joblib").exists():
+                    imps = joblib.load(MODELS_DIR / f"{DATASET_KEY}__random_forest.joblib")["feature_importances"]
             joblib.dump({
                 "pipeline": pipe,
                 "feature_names": features,
@@ -203,6 +210,7 @@ def train_bangla(data_dir, *, repeats: int = 5, save: bool = True, n_jobs: int =
                 "train_stds": X.std(ddof=0).to_dict(),
                 "class_means": {"PD": X[yt == 1].mean().to_dict(), "HC": X[yt == 0].mean().to_dict()},
                 "class_stds": {"PD": X[yt == 1].std(ddof=0).to_dict(), "HC": X[yt == 0].std(ddof=0).to_dict()},
+                "shap_background": shap_background_from_frame(X),
                 "metrics": metrics,
                 "decision_thresholds": thr,
                 "threshold_method": block["thresholds"]["method"],
